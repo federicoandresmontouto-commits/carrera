@@ -906,64 +906,119 @@ cpToggle.addEventListener("click", () => {
   document.getElementById("cpSeccion").classList.toggle("abierta", abre);
 });
 
-/* ---------- Exportar PDF de materias aprobadas (misma estética que la página) ---------- */
-const HTML2PDF_URL = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-const OPCIONES_PDF = {
-  margin: 0,
-  filename: "materias-aprobadas-analitica-ucema.pdf",
-  image: { type: "jpeg", quality: 0.96 },
-  html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFF6EA", scrollX: 0, scrollY: 0, windowWidth: 1000 },
-  jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-  pagebreak: { mode: ["css", "legacy"], avoid: [".stat", ".pdf-card", ".anio-head"] }
-};
-let html2pdfCargado = null;
-function cargarHtml2pdf(){
-  if(window.html2pdf) return Promise.resolve(window.html2pdf);
-  if(html2pdfCargado) return html2pdfCargado;
-  html2pdfCargado = new Promise((res, rej) => {
-    const s = document.createElement("script");
-    s.src = HTML2PDF_URL;
-    s.onload = () => window.html2pdf ? res(window.html2pdf) : rej(new Error("html2pdf"));
-    s.onerror = () => { html2pdfCargado = null; rej(new Error("red")); };
-    document.head.appendChild(s);
-  });
-  return html2pdfCargado;
+/* ---------- Exportar PDF de materias aprobadas (armado aquí mismo, sin librerías externas) ---------- */
+const NOMBRE_PDF = "materias-aprobadas-analitica-ucema.pdf";
+const BS = String.fromCharCode(92);
+function pdfTexto(s){
+  let out = "";
+  for(const ch of String(s)){
+    const c = ch.charCodeAt(0);
+    out += (c === 0x2014 || c === 0x2013) ? "-" : (c === 0x2018 || c === 0x2019) ? "'" : (c > 255 ? "?" : ch);
+  }
+  return out;
 }
-function construirExport(aprobadas){
+function pdfEsc(s){
+  return pdfTexto(s).split(BS).join(BS + BS).split("(").join(BS + "(").split(")").join(BS + ")");
+}
+function pdfAncho(s, size){ return String(s).length * size * 0.5; }
+function colorPDF(hex){
+  return [0, 2, 4].map(i => (parseInt(hex.substr(1 + i, 2), 16) / 255).toFixed(3)).join(" ");
+}
+function crearPDF(paginas, W, H){
+  const streams = paginas.map(ops => ops.join("\n"));
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [" + paginas.map((_, i) => (5 + 2*i) + " 0 R").join(" ") + "] /Count " + paginas.length + " >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
+  ];
+  streams.forEach((st, i) => {
+    objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + 2*i) + " 0 R >>");
+    objs.push("<< /Length " + st.length + " >>\nstream\n" + st + "\nendstream");
+  });
+  let pdf = "%PDF-1.4\n";
+  const offs = [];
+  objs.forEach((o, k) => { offs.push(pdf.length); pdf += (k + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+  const xref = pdf.length;
+  pdf += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
+  offs.forEach(o => { pdf += String(o).padStart(10, "0") + " 00000 n \n"; });
+  pdf += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  const bytes = new Uint8Array(pdf.length);
+  for(let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+  return new Blob([bytes], {type: "application/pdf"});
+}
+function pdfPaginas(aprobadas){
+  const W = 595, H = 842, M = 36;
   const st = estadisticas();
-  const logo = document.querySelector(".logo").src;
-  const wrap = document.createElement("div");
-  wrap.className = "pdf-export";
-  const logrosHtml = logrosDe(st).map(l => '<span class="logro' + (l.ok ? ' on' : '') + '">' + l.txt + '</span>').join("");
-  let h = '<header class="top"><div class="marca"><img class="logo" alt="" src="' + logo + '">' +
-    '<div class="titulo"><div class="eyebrow">Licenciatura en</div><h1>Analítica de Negocios</h1>' +
-    '<div class="pdf-alumno">' + esc(state.nombre || "Sin nombre") + '</div></div></div>' +
-    '<div class="pdf-fecha">Materias aprobadas<br>' + new Date().toLocaleDateString("es-AR") + '</div></header>';
-  h += '<section class="stats pdf-stats">' +
-    '<div class="stat"><div class="lab">Progreso de la carrera</div><div class="num">' + st.pct + '<small>%</small></div>' +
-      '<div class="barra"><div style="width:' + st.pct + '%"></div></div></div>' +
-    '<div class="stat"><div class="lab">Promedio general</div><div class="num">' +
-      (st.promedio === null ? "—" : st.promedio.toFixed(2).replace(".", ",")) + '</div>' +
-      '<div class="sub">' + (st.notas ? "Sobre " + st.notas + " nota" + (st.notas === 1 ? "" : "s") : "Sin notas cargadas") + '</div>' +
-      '<div class="logros">' + logrosHtml + '</div></div>' +
-    '<div class="stat"><div class="lab">Materias aprobadas</div><div class="num">' + st.aprob + '<small> / ' + TOTAL + '</small></div>' +
-      '<div class="sub">Cursando: ' + st.cursando + ' · Faltan: ' + (TOTAL - st.aprob) + '</div></div>' +
-    '</section>';
+  const paginas = [];
+  let ops = [];
+  const rect = (x, yTop, w, h, c) => ops.push(colorPDF(c) + " rg " + x.toFixed(1) + " " + (H - yTop - h).toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re f");
+  const txt = (x, yBase, s, size, c, bold, alinea) => {
+    const t = pdfTexto(s);
+    const xx = alinea === "der" ? x - pdfAncho(t, size) : x;
+    ops.push(colorPDF(c) + " rg BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + xx.toFixed(1) + " " + (H - yBase).toFixed(1) + " Td (" + pdfEsc(t) + ") Tj ET");
+  };
+  const nuevaPagina = () => {
+    ops = [];
+    paginas.push(ops);
+    rect(0, 0, W, H, "#FFF6EA");
+    return 40;
+  };
+  let y = nuevaPagina();
+  txt(M, y, "Licenciatura en", 9, "#7a7a7a", true);
+  txt(M, y + 24, "Analítica de Negocios", 24, "#F39519", true);
+  txt(M, y + 42, state.nombre || "Sin nombre", 12, "#931727", true);
+  txt(W - M, y + 6, "Materias aprobadas", 9, "#7a7a7a", false, "der");
+  txt(W - M, y + 20, new Date().toLocaleDateString("es-AR"), 9, "#7a7a7a", false, "der");
+  y += 66;
+  const bw = (W - 2*M - 24) / 3, bh = 92;
+  const caja = (i, label, valor, sub) => {
+    const x = M + i * (bw + 12);
+    rect(x, y, bw, bh, "#FFFFFF");
+    rect(x, y, bw, 3, "#F39519");
+    txt(x + 12, y + 20, label.toUpperCase(), 7, "#7a7a7a", true);
+    txt(x + 12, y + 52, valor, 26, "#F39519", false);
+    txt(x + 12, y + 66, sub, 8, "#7a7a7a", false);
+  };
+  caja(0, "Progreso de la carrera", st.pct + "%", "Aprobadas " + st.aprob + " de " + TOTAL);
+  caja(1, "Promedio general", st.promedio === null ? "-" : st.promedio.toFixed(2).replace(".", ","), st.notas ? "Sobre " + st.notas + " nota" + (st.notas === 1 ? "" : "s") : "Sin notas cargadas");
+  let lx = M + (bw + 12) + 12;
+  logrosDe(st).forEach(l => {
+    const tw = pdfAncho(l.txt, 6.5) + 10;
+    rect(lx, y + 74, tw, 11, l.ok ? "#931727" : "#F3ECE3");
+    txt(lx + 5, y + 82, l.txt, 6.5, l.ok ? "#FFFFFF" : "#A69A8B", true);
+    lx += tw + 4;
+  });
+  caja(2, "Materias aprobadas", String(st.aprob), "Cursando: " + st.cursando + " · Faltan: " + (TOTAL - st.aprob));
+  y += bh + 22;
+  const colW = (W - 2*M - 10) / 2, cardH = 34;
   [1,2,3,4].forEach(a => {
     const lista = aprobadas.filter(m => m.anio === a);
     if(!lista.length) return;
-    h += '<section class="anio"><div class="anio-head"><div class="anio-num">' + a + '</div>' +
-      '<div><h2>' + ANIO_NOMBRE[a] + '</h2><div class="meta">' + lista.length + ' de ' + materiasDe(a).length + ' materias aprobadas</div></div></div>' +
-      '<div class="pdf-lista">' + lista.map(m => {
-        const s = state.subs[m.id];
-        const nota = (s.nota === null || s.nota === undefined) ? "—" : String(s.nota);
-        return '<div class="pdf-card"><div><div class="pdf-nom">' + esc(nombreDe(m)) + '</div>' +
-          '<div class="pdf-cuat">' + (CUAT_NOMBRE[s.cuat] || "Sin asignar") + '</div></div>' +
-          '<div class="pdf-nota">' + nota + '</div></div>';
-      }).join("") + '</div></section>';
+    if(y + 50 + cardH > H - M) y = nuevaPagina();
+    rect(M, y, W - 2*M, 40, "#F39519");
+    txt(M + 12, y + 27, String(a), 24, "#FFFFFF", false);
+    txt(M + 48, y + 17, ANIO_NOMBRE[a], 11, "#FFFFFF", true);
+    txt(M + 48, y + 31, lista.length + " de " + materiasDe(a).length + " materias aprobadas", 8, "#FFFFFF", false);
+    y += 50;
+    for(let i = 0; i < lista.length; i += 2){
+      if(y + cardH > H - M) y = nuevaPagina();
+      [0, 1].forEach(c => {
+        const m = lista[i + c];
+        if(!m) return;
+        const x = M + c * (colW + 10), s = state.subs[m.id];
+        rect(x, y, colW, cardH, "#FFFFFF");
+        const nom = nombreDe(m);
+        txt(x + 10, y + 15, nom.length > 42 ? nom.slice(0, 39) + "..." : nom, 9, "#2b2b2b", true);
+        txt(x + 10, y + 28, CUAT_NOMBRE[s.cuat] || "Sin asignar", 7, "#7a7a7a", false);
+        const nota = (s.nota === null || s.nota === undefined) ? "Sin nota" : String(s.nota);
+        txt(x + colW - 10, y + 24, nota, 15, "#D9790A", true, "der");
+      });
+      y += cardH + 8;
+    }
+    y += 10;
   });
-  wrap.innerHTML = h;
-  return wrap;
+  return paginas;
 }
 async function guardarArchivo(nombre, blob){
   let descargas = null;
@@ -987,21 +1042,10 @@ async function exportarPDF(){
     encolar({ tier:"bajo", tag:"Todavía no", titulo:"Sin materias aprobadas", texto:"Cuando apruebes una, la podés exportar acá con su nota.", duracion: 2600 });
     return;
   }
-  let html2pdf;
-  try{ html2pdf = await cargarHtml2pdf(); }
-  catch(e){ toast("No se pudo generar el PDF", "Revisá la conexión e intentá de nuevo."); return; }
-  const el = construirExport(aprobadas);
-  document.body.appendChild(el);
-  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   let blob = null;
-  try{
-    blob = await html2pdf().set(OPCIONES_PDF).from(el).outputPdf("blob");
-  }catch(e){
-    toast("No se pudo generar el PDF", "Intentá de nuevo.");
-  }finally{
-    el.remove();
-  }
-  if(blob) await guardarArchivo(OPCIONES_PDF.filename, blob);
+  try{ blob = crearPDF(pdfPaginas(aprobadas), 595, 842); }
+  catch(e){ toast("No se pudo generar el PDF", "Intentá de nuevo."); return; }
+  await guardarArchivo(NOMBRE_PDF, blob);
 }
 document.getElementById("btnPdf").addEventListener("click", exportarPDF);
 
