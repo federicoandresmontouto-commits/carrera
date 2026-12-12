@@ -138,7 +138,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:24p
 .logro.on{background:var(--bordo);color:#fff}
 
 /* Exportación PDF con la misma estética que la página */
-.pdf-export{position:absolute;left:0;top:0;z-index:-1;width:794px;padding:30px 36px;background:linear-gradient(180deg,#FFF6EA 0%,#FCEBD3 100%);color:var(--texto);font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+.pdf-export{position:fixed;left:0;top:0;z-index:99999;width:794px;min-height:100px;padding:30px 36px;background:linear-gradient(180deg,#FFF6EA 0%,#FCEBD3 100%);color:var(--texto);font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
 .pdf-export *{animation:none!important;transition:none!important}
 .pdf-export header.top{padding:0 0 18px;display:flex;justify-content:space-between;align-items:center;gap:20px}
 .pdf-export .logo{height:72px;width:72px}
@@ -156,6 +156,19 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:24p
 .pdf-nom{font-size:13px;font-weight:600;line-height:1.3}
 .pdf-cuat{font-size:11px;color:var(--gris);margin-top:2px}
 .pdf-nota{font-size:26px;font-weight:300;color:var(--naranja-osc);font-variant-numeric:tabular-nums;min-width:36px;text-align:center}
+
+/* Años plegables */
+.anio-toggle,.anio-toggle:hover{flex:0 0 auto;width:38px;height:38px;padding:0;margin-left:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;transform:none;box-shadow:none}
+.anio-toggle:hover{background:rgba(255,255,255,.2)}
+.anio-toggle:active{transform:none}
+.anio-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.anio-chev{transition:transform .35s var(--ease)}
+.anio:not(.plegado) .anio-chev{transform:rotate(180deg)}
+.anio-prom{display:none;margin-left:auto;font-size:14px;opacity:.95}
+.anio-prom b{font-size:28px;font-weight:300;margin-left:4px;font-variant-numeric:tabular-nums}
+.anio.plegado .anio-prom{display:block}
+.anio.plegado .anio-prog{display:none}
+.anio.plegado .cuerpo{display:none}
 
 /* Exportar */
 .btn-pdf{background:var(--naranja);color:#fff;border-color:var(--naranja)}
@@ -663,6 +676,21 @@ function zona(anio, cuat){
   '</div>';
 }
 
+/* Años plegables: al plegar se ve el promedio del año */
+const anioPlegado = {};
+const CHEV_ANIO = '<svg class="anio-chev" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function promedioAnio(a){
+  const notas = materiasDe(a).filter(m => aprobada(m.id) && typeof state.subs[m.id].nota === "number").map(m => state.subs[m.id].nota);
+  return notas.length ? notas.reduce((x, y) => x + y, 0) / notas.length : null;
+}
+document.getElementById("anios").addEventListener("click", ev => {
+  const t = ev.target.closest("[data-anio-toggle]");
+  if(!t) return;
+  const a = Number(t.dataset.anioToggle);
+  anioPlegado[a] = !anioPlegado[a];
+  t.closest(".anio").classList.toggle("plegado", !!anioPlegado[a]);
+  t.setAttribute("aria-expanded", String(!anioPlegado[a]));
+});
 function renderAnios(){
   const cont = document.getElementById("anios");
   let html = "";
@@ -673,11 +701,13 @@ function renderAnios(){
     const completo = ap === ms.length;
     // "Sin asignar" sólo aparece mientras haya materias de ese año sin cuatrimestre.
     const quedanSinAsignar = ms.some(m => state.subs[m.id].cuat === 0);
-    html += '<section class="anio' + (completo ? ' completo' : '') + '" style="animation-delay:' + ((a-1)*0.1).toFixed(2) + 's">' +
+    html += '<section class="anio' + (completo ? ' completo' : '') + (anioPlegado[a] ? ' plegado' : '') + '" style="animation-delay:' + ((a-1)*0.1).toFixed(2) + 's">' +
       '<div class="anio-head">' +
         '<div class="anio-num">' + a + '</div>' +
         '<div><h2>' + ANIO_NOMBRE[a] + '</h2><div class="meta">' + ap + ' de ' + ms.length + ' materias aprobadas</div></div>' +
+        '<div class="anio-prom">' + (promedioAnio(a) === null ? 'Sin notas' : 'Promedio <b>' + promedioAnio(a).toFixed(2).replace(".", ",") + '</b>') + '</div>' +
         '<div class="anio-prog"><div class="barra"><div data-p="' + p + '"></div></div></div>' +
+        '<button class="anio-toggle" type="button" data-anio-toggle="' + a + '" aria-expanded="' + (anioPlegado[a] ? 'false' : 'true') + '" aria-label="Plegar o desplegar ' + ANIO_NOMBRE[a] + '">' + CHEV_ANIO + '</button>' +
       '</div>' +
       '<div class="cuerpo">' + zona(a,1) + zona(a,2) + (quedanSinAsignar ? zona(a,0) : '') + '</div>' +
     '</section>';
@@ -882,7 +912,7 @@ const OPCIONES_PDF = {
   margin: 0,
   filename: "materias-aprobadas-analitica-ucema.pdf",
   image: { type: "jpeg", quality: 0.96 },
-  html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFF6EA" },
+  html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFF6EA", scrollX: 0, scrollY: 0, windowWidth: 1000 },
   jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
   pagebreak: { mode: ["css", "legacy"], avoid: [".stat", ".pdf-card", ".anio-head"] }
 };
@@ -962,6 +992,7 @@ async function exportarPDF(){
   catch(e){ toast("No se pudo generar el PDF", "Revisá la conexión e intentá de nuevo."); return; }
   const el = construirExport(aprobadas);
   document.body.appendChild(el);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   let blob = null;
   try{
     blob = await html2pdf().set(OPCIONES_PDF).from(el).outputPdf("blob");
