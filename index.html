@@ -100,6 +100,13 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:24p
 .card input.nota{width:62px}
 .card .etq{font-size:11px;color:var(--gris)}
 
+/* Nota grande a la derecha y marca de Contador Público */
+.card .fila.nota-fila{justify-content:space-between;align-items:center}
+.card input.nota{width:78px;height:52px;font-size:30px;font-weight:300;text-align:center;color:var(--naranja-osc);border:1.5px solid #f0d9b5;border-radius:12px;padding:2px 6px;margin-left:auto;font-variant-numeric:tabular-nums;background:var(--naranja-claro)}
+.card input.nota:focus{border-color:var(--naranja);background:#fff}
+.card input.nota::placeholder{font-size:12px;font-weight:400;color:#b9a48a}
+.card .cp{align-self:flex-start;font-size:10px;font-weight:600;letter-spacing:.2px;color:var(--bordo);background:#FBEAEC;border-radius:999px;padding:2px 9px;margin-top:-2px}
+
 /* Exportar */
 .btn-pdf{background:var(--naranja);color:#fff;border-color:var(--naranja)}
 .btn-pdf:hover{background:var(--naranja-osc);border-color:var(--naranja-osc);color:#fff}
@@ -280,11 +287,18 @@ const MSG_META = {
 const TITULO_META = {25:"Un cuarto del camino",50:"¡Mitad de carrera!",75:"Tres cuartos",90:"Casi llegás",100:"¡Carrera completa!"};
 
 /* ---------- Materias ---------- */
+const COMPARTIDAS_CP = new Set([
+  "Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias",
+  "Introducción al Pensamiento Computacional","Principios de Microeconomía","Elementos de Ciencia Política",
+  "Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal",
+  "Introducción a la Probabilidad y Estadística","Microeconomía","Costos","Estadística para la Toma de Decisiones",
+  "Macroeconomía","Cálculo Financiero","Sistemas de Información","Control de Gestión"
+]);
 function todasLasMaterias(){
   const lista = [];
   PLAN.forEach(p => p.materias.forEach((nombre, i) => {
     const id = "a" + p.anio + "-" + (i+1);
-    lista.push({ id, anio: p.anio, nombreBase: nombre, electiva: /electiv|Electiva/i.test(nombre) });
+    lista.push({ id, anio: p.anio, nombreBase: nombre, electiva: /electiv|Electiva/i.test(nombre), cp: COMPARTIDAS_CP.has(nombre) });
   }));
   return lista;
 }
@@ -526,8 +540,9 @@ function tarjeta(m, indice){
   const textoEstado = s.estado === "aprobada" ? "Aprobada" : s.estado === "cursando" ? "Cursando" : "Pendiente";
   return '<article class="' + clases + '" draggable="true" data-id="' + m.id + '" style="--d:' + (indice*0.025).toFixed(3) + 's">' +
     '<div class="nom">' + esc(nombre) + '</div>' +
+    (m.cp ? '<span class="cp" title="Esta materia también está en Contador Público">También en Contador Público</span>' : '') +
     (m.electiva ? '<button class="edit" type="button" data-act="renombrar" aria-label="Renombrar materia">✎</button>' : '') +
-    '<div class="fila">' +
+    '<div class="fila nota-fila">' +
       '<button class="pill ' + s.estado + '" type="button" data-act="estado" aria-label="Cambiar estado, actual: ' + textoEstado + '">' + textoEstado + '</button>' +
       notaHtml +
     '</div>' +
