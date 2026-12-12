@@ -107,6 +107,23 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:24p
 .card input.nota::placeholder{font-size:12px;font-weight:400;color:#b9a48a}
 .card .cp{align-self:flex-start;font-size:10px;font-weight:600;letter-spacing:.2px;color:var(--bordo);background:#FBEAEC;border-radius:999px;padding:2px 9px;margin-top:-2px}
 
+/* Sección Contador Público */
+.cp-seccion{margin:0 40px 40px;background:#fff;border-radius:20px;box-shadow:0 12px 28px rgba(147,23,43,.09);border-top:4px solid var(--bordo);padding:24px 26px 26px;animation:subir .6s var(--ease) both}
+.cp-head h2{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;color:var(--bordo);font-size:24px;font-weight:700;margin:0;letter-spacing:-.4px}
+.cp-head p{color:var(--gris);font-size:13px;margin:8px 0 0;line-height:1.5;max-width:780px}
+.cp-prog{font-size:13px;color:var(--gris);margin-top:10px}
+.cp-prog b{color:var(--bordo);font-weight:600}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;margin-top:18px}
+.cp-anio{margin-bottom:10px}
+.cp-anio h3{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--bordo);margin:0 0 8px;font-weight:700}
+.cp-fila{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#FBF6F0;margin-bottom:6px;flex-wrap:wrap}
+.cp-fila .nm{flex:1 1 200px;font-size:13px;font-weight:600;line-height:1.3;min-width:0}
+.cp-fila .src{display:block;font-size:10px;color:var(--gris);font-weight:500;margin-top:2px}
+.cp-fila .pill{font-size:11px;padding:4px 10px}
+.cp-nota{width:58px;height:40px;font-size:20px;font-weight:300;text-align:center;color:var(--naranja-osc);border:1.5px solid #f0d9b5;border-radius:10px;background:#fff;padding:2px 4px;margin-left:auto}
+.cp-nota-fija{margin-left:auto;font-size:20px;font-weight:300;color:var(--naranja-osc);min-width:40px;text-align:center}
+.cp-nota:focus{border-color:var(--naranja);outline:none}
+
 /* Exportar */
 .btn-pdf{background:var(--naranja);color:#fff;border-color:var(--naranja)}
 .btn-pdf:hover{background:var(--naranja-osc);border-color:var(--naranja-osc);color:#fff}
@@ -162,6 +179,8 @@ input[type=file]{display:none}
   .acciones{margin-left:0}
 }
 @media (max-width:640px){
+  .cp-grid{grid-template-columns:1fr}
+  .cp-seccion{margin:0 20px 30px}
   .cuerpo{grid-template-columns:1fr}
   .anio-num{font-size:56px}
   .logo{height:90px}
@@ -214,6 +233,15 @@ input[type=file]{display:none}
 </section>
 
 <main class="anios" id="anios"></main>
+
+<section class="cp-seccion" aria-labelledby="cpTitulo">
+  <div class="cp-head">
+    <h2 id="cpTitulo">Para Contador Público</h2>
+    <p>Materias que te faltarían para el título de Contador Público. No suman al progreso, al promedio ni a las aprobadas de Analítica de Negocios. Las que comparte con Analítica, incluidos los talleres 1, 2 y 3, se marcan solas desde Analítica.</p>
+    <div class="cp-prog">Aprobadas en Contador Público: <b id="cpResumen">0 de 37</b></div>
+  </div>
+  <div class="cp-grid" id="cpLista"></div>
+</section>
 
 <footer>
   Datos guardados en este navegador. Usá <b>Exportar datos</b> para llevar una copia (archivo .json) y <b>Importar</b> para cargarla en otro lugar.
@@ -287,12 +315,34 @@ const MSG_META = {
 const TITULO_META = {25:"Un cuarto del camino",50:"¡Mitad de carrera!",75:"Tres cuartos",90:"Casi llegás",100:"¡Carrera completa!"};
 
 /* ---------- Materias ---------- */
+const CP_PLAN = [
+  { anio:1, materias:["Análisis Matemático I","Elementos de Administración","Lógica y Metodología de las Ciencias",
+    "Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller de Aplicación I",
+    "Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Algebra Lineal","Taller de Aplicación II"] },
+  { anio:2, materias:["Historia","Introducción a la Probabilidad y Estadística","Información Financiera y Gerencial de la Empresa",
+    "Microeconomía","Costos","Estadística para la Toma de Decisiones","Instituciones del Derecho","Macroeconomía","Taller de Aplicación III"] },
+  { anio:3, materias:["Cálculo Financiero","Estados Financieros","Procesos Administrativos y Control Interno","Sistemas de Información",
+    "Control de Gestión","Derecho Empresarial","Organización y Estrategia de la Empresa","Materia Optativa I"] },
+  { anio:4, materias:["Derecho y Política Laboral","Impuestos I","Materia Optativa II","Materia Optativa III","Auditoría",
+    "Concursos y Quiebras","Contabilidad Internacional","Impuestos II","Práctica Profesional Supervisada"] }
+];
+// Materia de Contador Público -> id de la misma materia en Analítica
+const CP_MAP = {
+  "Análisis Matemático I":"a1-1","Elementos de Administración":"a1-2","Lógica y Metodología de las Ciencias":"a1-3",
+  "Introducción al Pensamiento Computacional":"a1-4","Principios de Microeconomía":"a1-5","Taller de Aplicación I":"a1-6",
+  "Elementos de Ciencia Política":"a1-7","Elementos de Contabilidad":"a1-8","Principios de Macroeconomía":"a1-9",
+  "Algebra Lineal":"a1-10","Taller de Aplicación II":"a1-11",
+  "Introducción a la Probabilidad y Estadística":"a2-2","Microeconomía":"a2-3","Costos":"a2-4",
+  "Estadística para la Toma de Decisiones":"a2-5","Macroeconomía":"a2-7","Taller de Aplicación III":"a2-9",
+  "Cálculo Financiero":"a3-1","Sistemas de Información":"a3-4","Control de Gestión":"a3-6"
+};
 const COMPARTIDAS_CP = new Set([
   "Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias",
   "Introducción al Pensamiento Computacional","Principios de Microeconomía","Elementos de Ciencia Política",
   "Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal",
   "Introducción a la Probabilidad y Estadística","Microeconomía","Costos","Estadística para la Toma de Decisiones",
-  "Macroeconomía","Cálculo Financiero","Sistemas de Información","Control de Gestión"
+  "Macroeconomía","Cálculo Financiero","Sistemas de Información","Control de Gestión",
+  "Taller I: La Administración en Acción","Taller II: Comunicación Escrita","Taller III: Excel Avanzado"
 ]);
 function todasLasMaterias(){
   const lista = [];
@@ -309,7 +359,7 @@ const TOTAL = MATERIAS.length;
 function estadoInicial(){
   const subs = {};
   MATERIAS.forEach(m => subs[m.id] = { estado:"pendiente", nota:null, cuat:0, nombre:null });
-  return { subs, celebrados: [], nombre: "" };
+  return { subs, celebrados: [], nombre: "", cpOwn: {} };
 }
 function cargar(){
   let base = estadoInicial();
@@ -324,6 +374,7 @@ function cargar(){
         });
         if(Array.isArray(data.celebrados)) base.celebrados = data.celebrados;
         if(typeof data.nombre === "string") base.nombre = data.nombre;
+        if(data.cpOwn && typeof data.cpOwn === "object") base.cpOwn = data.cpOwn;
       }
     }
   }catch(e){ /* sin almacenamiento: seguimos con estado vacío */ }
@@ -588,7 +639,41 @@ function renderAnios(){
   cont.innerHTML = html;
   cont.querySelectorAll("[data-p]").forEach(el => { el.style.width = el.dataset.p + "%"; });
 }
-function render(){ renderStats(); renderAnios(); }
+const TXT_ESTADO = {pendiente:"Pendiente", cursando:"Cursando", aprobada:"Aprobada"};
+function cpEstado(it){
+  if(it.shared){
+    const s = state.subs[it.shared];
+    return { estado: s.estado, nota: s.nota, fijo: true };
+  }
+  const o = state.cpOwn[it.key] || {};
+  return { estado: o.estado || "pendiente", nota: (o.nota === undefined ? null : o.nota), fijo: false };
+}
+function renderCP(){
+  let html = "", aprob = 0, total = 0;
+  CP_PLAN.forEach(p => {
+    html += '<div class="cp-anio"><h3>Año ' + p.anio + '</h3>';
+    p.materias.forEach((nombre, i) => {
+      const it = { anio: p.anio, nombre, key: "cp" + p.anio + "-" + (i+1), shared: CP_MAP[nombre] || null };
+      const e = cpEstado(it);
+      total++; if(e.estado === "aprobada") aprob++;
+      const estadoHtml = e.fijo
+        ? '<span class="pill ' + e.estado + '">' + TXT_ESTADO[e.estado] + '</span>'
+        : '<button class="pill ' + e.estado + '" type="button" data-cp="estado" data-key="' + it.key + '">' + TXT_ESTADO[e.estado] + '</button>';
+      let notaHtml = "";
+      if(e.estado === "aprobada"){
+        notaHtml = e.fijo
+          ? '<span class="cp-nota-fija">' + (e.nota === null || e.nota === undefined ? "—" : e.nota) + '</span>'
+          : '<input class="cp-nota" type="number" min="1" max="10" step="1" data-cp="nota" data-key="' + it.key + '" value="' + (e.nota === null || e.nota === undefined ? "" : e.nota) + '" placeholder="nota" aria-label="Nota de ' + esc(nombre) + '">';
+      }
+      const src = it.shared ? '<span class="src">Se marca desde Analítica</span>' : "";
+      html += '<div class="cp-fila"><div class="nm">' + esc(nombre) + src + '</div>' + estadoHtml + notaHtml + '</div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById("cpLista").innerHTML = html;
+  document.getElementById("cpResumen").textContent = aprob + " de " + total;
+}
+function render(){ renderStats(); renderAnios(); renderCP(); }
 
 /* ---------- Acciones ---------- */
 function cambiarEstado(id){
@@ -713,6 +798,28 @@ board.addEventListener("drop", ev => {
   accion();
 });
 
+document.getElementById("cpLista").addEventListener("click", ev => {
+  const b = ev.target.closest('[data-cp="estado"]');
+  if(!b) return;
+  const k = b.dataset.key;
+  const o = state.cpOwn[k] || { estado:"pendiente", nota:null };
+  const orden = ["pendiente","cursando","aprobada"];
+  o.estado = orden[(orden.indexOf(o.estado) + 1) % orden.length];
+  state.cpOwn[k] = o;
+  guardar();
+  renderCP();
+});
+document.getElementById("cpLista").addEventListener("change", ev => {
+  const el = ev.target;
+  if(el.dataset.cp !== "nota") return;
+  const n = parseInt(el.value, 10);
+  const o = state.cpOwn[el.dataset.key] || { estado:"aprobada", nota:null };
+  o.nota = (isNaN(n) || n < 1 || n > 10) ? null : n;
+  state.cpOwn[el.dataset.key] = o;
+  guardar();
+  renderCP();
+});
+
 /* ---------- Exportar PDF de materias aprobadas ---------- */
 let jsPDFCargado = null;
 function cargarJsPDF(){
@@ -835,6 +942,7 @@ archivo.addEventListener("change", () => {
       MATERIAS.forEach(m => { if(data.subs[m.id]) base.subs[m.id] = Object.assign({}, base.subs[m.id], data.subs[m.id]); });
       base.celebrados = Array.isArray(data.celebrados) ? data.celebrados : [];
       base.nombre = typeof data.nombre === "string" ? data.nombre : state.nombre;
+      base.cpOwn = data.cpOwn && typeof data.cpOwn === "object" ? data.cpOwn : {};
       state = base;
       guardar();
       render();
