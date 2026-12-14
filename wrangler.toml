@@ -1,0 +1,7 @@
+# Sitio estático: todo lo que está en public/ se publica tal cual.
+# No hay base de datos: cada alumno guarda sus datos en su propio navegador.
+name = "ucema-seguimiento"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
