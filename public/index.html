@@ -73,11 +73,15 @@ input[type=file]{display:none}
 .err{color:#A33;font-size:14px;min-height:18px;margin:8px 0 0}
 
 /* Página de la carrera */
-.cabecera-carrera{display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center;padding:26px 40px 8px}
-.logo-izq{grid-row:1/3;align-self:center}
+.cabecera-carrera{display:grid;grid-template-columns:1fr auto;gap:8px 28px;align-items:center;padding:26px 40px 8px}
+.logo-der{justify-self:end}
+.volver-flecha{position:absolute;top:14px;left:10px;color:var(--navy);display:inline-flex;padding:6px;border-radius:50%;text-decoration:none}
+.volver-flecha:hover{background:rgba(27,47,91,.08)}
 .cabecera-carrera .titulo-bloque h1{margin:0;color:var(--c);font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;line-height:1.08}
 .cabecera-carrera .saludo{font-size:16px;color:var(--navy);font-weight:600;margin-top:8px}
 .acciones-carrera{grid-column:1/-1;padding-top:4px}
+.insig{padding:0;margin:8px 0 0}
+.est .insig span{font-size:11px}
 .barra-sup{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 40px 18px;flex-wrap:wrap}
 .barra-sup .marca{display:flex;align-items:center;gap:20px}
 .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -102,7 +106,7 @@ input[type=file]{display:none}
 .est .sub{font-size:13px;color:var(--gris);margin-top:4px}
 .linea-prog{height:8px;background:color-mix(in srgb, var(--c) 14%, #fff);border-radius:99px;overflow:hidden;margin-top:12px}
 .linea-prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--c),color-mix(in srgb, var(--c) 60%, #fff));border-radius:99px;transition:width 1s var(--ease)}
-.insig{padding:4px 40px 0;display:flex;gap:8px;flex-wrap:wrap;min-height:10px}
+.insig{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .insig span{font-size:12px;font-weight:600;background:#fff;color:var(--c);padding:6px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(27,47,91,.08)}
 
 /* Años: bloques de color de la carrera */
@@ -581,34 +585,33 @@ function bloqueDoble(){
 function renderCarrera(){
   const c = POR_ID[cur.cid];
   setColor(c.color);
-  const dc = datosCarrera(cur.p, cur.cid);
   const st = statsDe(c.id, cur.p);
   const ins = insignias(st.prom);
   document.title = c.nombre + " · UCEMA";
   let anios = "";
   for(let a = 1; a <= c.anios.length; a++) anios += anioPrincipal(c.id, a, c.color);
+  const insHTML = ins.length ? '<div class="insig">' + ins.map(t => '<span>' + t + '</span>').join("") + '</div>' : "";
+  const flechaVolver = '<a class="volver-flecha" href="#/" aria-label="Volver a todas las carreras" title="Volver"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
   app.innerHTML =
-    '<div style="--c:' + c.color + '">' +
+    '<div style="position:relative">' +
+    flechaVolver +
     '<header class="cabecera-carrera">' +
-      '<div class="logo-izq">' + LOGO + '</div>' +
       '<div class="titulo-bloque"><h1>' + esc(c.nombre) + '</h1>' +
       '<div class="saludo">Hola, <b>' + esc(cur.p.nombre) + ' ' + esc(cur.p.apellido) + '</b></div></div>' +
+      '<div class="logo-der">' + LOGO + '</div>' +
       '<nav class="acciones acciones-carrera" aria-label="Acciones">' +
         '<button class="pdf" type="button" data-act="pdf">Exportar PDF</button>' +
         '<button type="button" data-act="exportar">Exportar datos</button>' +
         '<button type="button" data-act="importar">Importar</button>' +
         '<input id="archivo" type="file" accept="application/json">' +
         '<button type="button" data-act="reiniciar">Reiniciar</button>' +
-        '<button type="button" data-act="cambiar">Cambiar de persona</button>' +
-        '<a class="volver" href="#/">Todas las carreras</a>' +
       '</nav></header>' +
     '<section class="estadisticas">' +
       '<div class="est"><div class="lab">Progreso</div><div class="num">' + st.pct + '<small>%</small></div><div class="linea-prog"><div data-p="' + st.pct + '"></div></div></div>' +
-      '<div class="est"><div class="lab">Promedio general</div><div class="num">' + (st.prom === null ? "—" : coma(st.prom)) + '</div><div class="sub">' + (st.notas ? "Sobre " + st.notas + " nota" + (st.notas === 1 ? "" : "s") : "Cargá notas de las materias aprobadas") + '</div></div>' +
+      '<div class="est"><div class="lab">Promedio general</div><div class="num">' + (st.prom === null ? "—" : coma(st.prom)) + '</div>' + insHTML + '<div class="sub">' + (st.notas ? "Sobre " + st.notas + " nota" + (st.notas === 1 ? "" : "s") : "Cargá notas de las materias aprobadas") + '</div></div>' +
       '<div class="est"><div class="lab">Materias aprobadas</div><div class="num">' + st.aprob + '<small> / ' + st.total + '</small></div><div class="sub">Cursando ' + st.cursando + ' · faltan ' + (st.total - st.aprob) + '</div></div>' +
       '<div class="est"><div class="lab">Próxima meta</div><div class="num">' + (METAS.find(p => p > st.pct) || 100) + '<small>%</small></div><div class="sub">' + (METAS.find(p => p > st.pct) ? "Faltan " + Math.max(1, Math.ceil((METAS.find(p => p > st.pct))/100*st.total) - st.aprob) + " materia(s)" : "¡Llegaste a la meta!") + '</div></div>' +
     '</section>' +
-    '<div class="insig">' + ins.map(t => '<span>' + t + '</span>').join("") + '</div>' +
     '<main class="anios">' + anios + '</main>' +
     bloqueDoble() +
     '<footer class="pie">Tus notas se guardan en este navegador. Usá <b>Exportar datos</b> para llevar una copia.</footer>' +
