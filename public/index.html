@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguimiento de carrera · UCEMA</title>
-<link rel="icon" href="logo-ucema.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -42,6 +42,7 @@ input[type=file]{display:none}
 
 /* Inicio */
 .cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 40px 18px}
+.cabecera .logo-der{justify-self:auto}
 .cabecera .lado{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
 .inicio{padding:14px 40px 60px}
 .inicio h1{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;color:var(--navy);margin:8px 0 6px}
@@ -69,6 +70,11 @@ input[type=file]{display:none}
 .err{color:#A33;font-size:14px;min-height:18px;margin:8px 0 0}
 
 /* Página de la carrera */
+.cabecera-carrera{display:grid;grid-template-columns:1fr auto;gap:18px 24px;align-items:start;padding:26px 40px 8px}
+.cabecera-carrera .titulo-bloque h1{margin:0;color:var(--c);font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;line-height:1.08}
+.cabecera-carrera .saludo{font-size:16px;color:var(--navy);font-weight:600;margin-top:8px}
+.logo-der{justify-self:end}
+.acciones-carrera{grid-column:1/-1;padding-top:4px}
 .barra-sup{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 40px 18px;flex-wrap:wrap}
 .barra-sup .marca{display:flex;align-items:center;gap:20px}
 .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -444,7 +450,7 @@ function cuadro(){
 
 /* ---------- Logo ---------- */
 // Coloca el archivo logo-ucema.png en la carpeta public. Si no está, se ve el nombre en texto.
-const LOGO = '<img class="logo" src="logo-ucema.png" alt="Universidad del CEMA" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="logo-texto" hidden>Universidad del CEMA</span>';
+const LOGO = '<img class="logo" src="logo-ucema.jpg" alt="Universidad del CEMA" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="logo-texto" hidden>Universidad del CEMA</span>';
 
 /* ---------- Pantallas ---------- */
 function setColor(c){ document.documentElement.style.setProperty("--c", c); }
@@ -456,7 +462,7 @@ function renderInicio(){
     '<span class="nom">' + esc(c.nombre) + '</span>' +
     '<span class="cant">' + MATS[c.id].length + ' materias</span></a>').join("");
   app.innerHTML =
-    '<header class="cabecera">' + LOGO + '<span class="lado">Seguimiento de carrera</span></header>' +
+    '<header class="cabecera"><span class="lado">Seguimiento de carrera</span><div class="logo-der">' + LOGO + '</div></header>' +
     '<div class="inicio"><h1>Elegí tu carrera</h1>' +
     '<p class="bajada">Después ingresás tu nombre y apellido, y ves tu seguimiento.</p>' +
     '<nav class="lista-carreras">' + filas + '</nav></div>';
@@ -571,8 +577,11 @@ function renderCarrera(){
   for(let a = 1; a <= c.anios.length; a++) anios += anioPrincipal(c.id, a, c.color);
   app.innerHTML =
     '<div style="--c:' + c.color + '">' +
-    '<header class="barra-sup"><div class="marca">' + LOGO + '</div>' +
-      '<nav class="acciones" aria-label="Acciones">' +
+    '<header class="cabecera-carrera">' +
+      '<div class="titulo-bloque"><h1>' + esc(c.nombre) + '</h1>' +
+      '<div class="saludo">Hola, <b>' + esc(cur.p.nombre) + ' ' + esc(cur.p.apellido) + '</b></div></div>' +
+      '<div class="logo-der">' + LOGO + '</div>' +
+      '<nav class="acciones acciones-carrera" aria-label="Acciones">' +
         '<button class="pdf" type="button" data-act="pdf">Exportar PDF</button>' +
         '<button type="button" data-act="exportar">Exportar datos</button>' +
         '<button type="button" data-act="importar">Importar</button>' +
@@ -581,9 +590,6 @@ function renderCarrera(){
         '<button type="button" data-act="cambiar">Cambiar de persona</button>' +
         '<a class="volver" href="#/">Todas las carreras</a>' +
       '</nav></header>' +
-    '<section class="encabezado"><div class="etiqueta">Carrera de</div>' +
-      '<h1>' + esc(c.nombre) + '</h1><div class="regla"></div>' +
-      '<div class="saludo">Hola, <b>' + esc(cur.p.nombre) + ' ' + esc(cur.p.apellido) + '</b></div></section>' +
     '<section class="estadisticas">' +
       '<div class="est"><div class="lab">Progreso</div><div class="num">' + st.pct + '<small>%</small></div><div class="linea-prog"><div data-p="' + st.pct + '"></div></div></div>' +
       '<div class="est"><div class="lab">Promedio general</div><div class="num">' + (st.prom === null ? "—" : coma(st.prom)) + '</div><div class="sub">' + (st.notas ? "Sobre " + st.notas + " nota" + (st.notas === 1 ? "" : "s") : "Cargá notas de las materias aprobadas") + '</div></div>' +

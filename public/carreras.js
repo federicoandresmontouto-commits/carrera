@@ -78,7 +78,7 @@
       ]
     },
     {
-      id: "lian", nombre: "Licenciatura en Analítica de Negocios", color: "#E8590C",
+      id: "lian", nombre: "Licenciatura en Analítica de Negocios", color: "#F59A4E",
       dobles: ["lnd", "lia", "ccp", "lmk", "liem"],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller I: La Administración en Acción","Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal","Taller II: Comunicación Escrita"],
