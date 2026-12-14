@@ -42,11 +42,12 @@ input[type=file]{display:none}
 
 /* Inicio */
 .cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 40px 18px}
-.cabecera{justify-content:flex-start;padding:22px 40px 0}
-.marca-izq{display:flex;align-items:center}
+.cabecera{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:26px 40px 8px}
+.cab-texto .lado{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
+.cab-texto h1{margin:4px 0 0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;line-height:1.05;color:var(--navy)}
+.cab-texto .bajada{color:var(--gris);margin:8px 0 0;font-size:15px}
 .cabecera .lado{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
 .inicio{padding:18px 40px 60px}
-.inicio .lado{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
 .inicio h1{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;color:var(--navy);margin:8px 0 6px}
 .inicio .bajada{color:var(--gris);margin:0 0 26px;font-size:15px}
 .lista-carreras{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
@@ -72,10 +73,10 @@ input[type=file]{display:none}
 .err{color:#A33;font-size:14px;min-height:18px;margin:8px 0 0}
 
 /* Página de la carrera */
-.cabecera-carrera{display:grid;grid-template-columns:1fr auto;gap:18px 24px;align-items:start;padding:26px 40px 8px}
+.cabecera-carrera{display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center;padding:26px 40px 8px}
+.logo-izq{grid-row:1/3;align-self:center}
 .cabecera-carrera .titulo-bloque h1{margin:0;color:var(--c);font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;line-height:1.08}
 .cabecera-carrera .saludo{font-size:16px;color:var(--navy);font-weight:600;margin-top:8px}
-.logo-der{justify-self:end}
 .acciones-carrera{grid-column:1/-1;padding-top:4px}
 .barra-sup{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 40px 18px;flex-wrap:wrap}
 .barra-sup .marca{display:flex;align-items:center;gap:20px}
@@ -115,7 +116,7 @@ input[type=file]{display:none}
 .anio-prom b{font-size:28px;font-weight:300;margin-left:4px;font-variant-numeric:tabular-nums;display:inline}
 .anio-prog{display:none}
 .anio-prog>div{display:none}
-.anio-toggle,.anio-toggle:hover{flex:0 0 auto;width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;transform:none}
+.anio-toggle,.anio-toggle:hover{flex:0 0 auto;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;transform:none}
 .anio-toggle:hover{background:rgba(255,255,255,.2)}
 .anio.plegado .cuerpo{display:none}
 .anio.plegado .anio-cab{border-bottom:none}
@@ -155,9 +156,10 @@ input[type=file]{display:none}
 /* Doble titulación: extensión */
 .doble{position:relative;background:#fff;border-radius:var(--radio);margin:6px 40px 0;padding:24px 26px 28px;box-shadow:0 12px 28px rgba(27,47,91,.08);border-top:5px solid var(--navy)}
 .doble.plegado .doble-cuerpo{display:none}
-.doble-toggle,.doble-toggle:hover{position:absolute;top:18px;right:22px;width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid var(--navy);background:#fff;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;font-size:12px;transform:none}
+.doble.plegado{padding-bottom:22px}
+.doble-toggle,.doble-toggle:hover{position:absolute;top:20px;right:20px;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--navy);background:#fff;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;transform:none}
 .doble-toggle:hover{background:var(--navy);color:#fff}
-.doble-cab{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;justify-content:space-between;padding-right:48px}
+.doble-cab{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;justify-content:space-between;padding-right:56px}
 .doble h2{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:700;color:var(--navy);margin:0;letter-spacing:-.3px}
 .doble .elegir{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gris);font-weight:600;gap:6px}
 .doble select{font-size:15px;color:var(--texto);border:1.5px solid #e2d9cb;border-radius:12px;background:#fff;padding:8px 12px;max-width:460px;text-transform:none;letter-spacing:0;font-weight:400}
@@ -233,6 +235,8 @@ footer.pie{padding:24px 40px 40px;color:var(--gris);font-size:12px}
 /* ---------- Datos ---------- */
 const CARR = window.UCEMA_CARRERAS;
 const POR_ID = window.UCEMA_CARRERAS_POR_ID;
+const CHEV_ABAJO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const CHEV_ARRIBA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
 const ANIO_NOMBRE = {1:"Primer año",2:"Segundo año",3:"Tercer año",4:"Cuarto año",5:"Quinto año",6:"Sexto año"};
 const CUAT_NOMBRE = {0:"Sin asignar",1:"1° cuatrimestre",2:"2° cuatrimestre"};
 const METAS = [25,50,75,90,100];
@@ -467,10 +471,10 @@ function renderInicio(){
     '<span class="nom">' + esc(c.nombre) + '</span>' +
     '<span class="cant">' + MATS[c.id].length + ' materias</span></a>').join("");
   app.innerHTML =
-    '<header class="cabecera"><div class="marca-izq">' + LOGO + '</div></header>' +
-    '<div class="inicio"><div class="lado">Seguimiento de carrera</div><h1>Elegí tu carrera</h1>' +
-    '<p class="bajada">Después ingresás tu nombre y apellido, y ves tu seguimiento.</p>' +
-    '<nav class="lista-carreras">' + filas + '</nav></div>';
+    '<header class="cabecera"><div class="logo-izq">' + LOGO + '</div>' +
+    '<div class="cab-texto"><div class="lado">Seguimiento de carrera</div><h1>Elegí tu carrera</h1>' +
+    '<p class="bajada">Después ingresás tu nombre y apellido, y ves tu seguimiento.</p></div></header>' +
+    '<div class="inicio"><nav class="lista-carreras">' + filas + '</nav></div>';
 }
 
 function renderPersona(cid){
@@ -502,7 +506,8 @@ function tarjeta(cid, m, v, color, i){
     : "";
   const sel = '<select data-act="cuat" aria-label="Cuatrimestre de ' + esc(v.nombre) + '">' +
     [0,1,2].map(c => '<option value="' + c + '"' + (v.cuat === c ? ' selected' : '') + '>' + CUAT_NOMBRE[c] + '</option>').join("") + '</select>';
-  const comp = compartidaConDoble(m) ? '<span class="tag comp">Compartida con la doble</span>' : "";
+  const dobleNombre = compartidaConDoble(m) ? POR_ID[datosCarrera(cur.p, cid).doble].nombre.replace(/^Licenciatura en /, "") : "";
+  const comp = dobleNombre ? '<span class="tag comp">Compartida con ' + esc(dobleNombre) + '</span>' : "";
   return '<article class="ficha ' + v.estado + '" draggable="true" data-cid="' + cid + '" data-mid="' + m.id + '" data-scope="main" data-anio="' + m.anio + '" style="--c:' + color + ';--d:' + (i*0.02).toFixed(3) + 's">' +
     '<div class="nom">' + esc(v.nombre) + '</div>' + edit + comp +
     '<div class="fila"><button class="est-btn ' + v.estado + '" type="button" data-act="estado" aria-label="Estado: ' + estado + '. Tocá para cambiar">' + estado + '</button>' + nota + '</div>' +
@@ -526,7 +531,7 @@ function anioPrincipal(cid, a, color){
     '<div class="anio-cab"><div class="anio-num">' + a + '</div>' +
     '<div><div class="anio-tit">' + ANIO_NOMBRE[a] + '</div><div class="anio-meta">' + st.aprob + ' de ' + st.total + ' materias aprobadas' + (completo ? ' · año completo' : '') + '</div></div>' +
     '<div class="anio-prom">' + (st.prom === null ? 'Sin notas' : 'Promedio<b>' + coma(st.prom) + '</b>') + '</div>' +
-    '<button class="anio-toggle" type="button" data-anio-toggle="' + a + '" aria-expanded="' + (plegado ? 'false' : 'true') + '" aria-label="' + (plegado ? 'Desplegar' : 'Plegar') + ' ' + ANIO_NOMBRE[a] + '">' + (plegado ? '&#9662;' : '&#9652;') + '</button></div>' +
+    '<button class="anio-toggle" type="button" data-anio-toggle="' + a + '" aria-expanded="' + (plegado ? 'false' : 'true') + '" aria-label="' + (plegado ? 'Desplegar' : 'Plegar') + ' ' + ANIO_NOMBRE[a] + '">' + (plegado ? CHEV_ABAJO : CHEV_ARRIBA) + '</button></div>' +
     '<div class="anio-prog"><div data-p="' + (st.total ? Math.round(st.aprob/st.total*100) : 0) + '"></div></div>' +
     '<div class="cuerpo">' + zona(cid, a, 1, ms, color) + zona(cid, a, 2, ms, color) + (sinAsignar ? zona(cid, a, 0, ms, color, true) : '') + '</div></section>';
 }
@@ -535,14 +540,14 @@ function bloqueDoble(){
   const c = POR_ID[cur.cid];
   const dc = datosCarrera(cur.p, cur.cid);
   const opciones = c.dobles.map(id => POR_ID[id]);
-  let cuerpo;
+  let cuerpo = "";
+  let cab = '<h2>Doble titulación</h2>';
   if(!opciones.length){
     cuerpo = '<p class="sinopc">UCEMA no publica opciones de doble titulación para esta carrera.</p>';
   } else {
-    cuerpo = '<div class="doble-cab"><h2>Doble titulación</h2>' +
-      '<label class="elegir">Carrera<select data-act="doble"><option value="">Sin doble titulación</option>' +
+    cab += '<label class="elegir">Carrera<select data-act="doble"><option value="">Sin doble titulación</option>' +
       opciones.map(o => '<option value="' + o.id + '"' + (dc.doble === o.id ? ' selected' : '') + '>' + esc(o.nombre) + '</option>').join("") +
-      '</select></label></div>';
+      '</select></label>';
     if(dc.doble){
       const d = POR_ID[dc.doble];
       const st = statsDe(d.id, cur.p);
@@ -569,9 +574,8 @@ function bloqueDoble(){
     }
   }
   const plegada = !!pleg["doble"];
-  const flecha = plegada ? '&#9662;' : '&#9652;';
-  const cab = '<button class="doble-toggle" type="button" data-doble-toggle aria-expanded="' + (plegada ? 'false' : 'true') + '" aria-label="' + (plegada ? 'Desplegar' : 'Plegar') + ' doble titulación">' + flecha + '</button>';
-  return '<section class="doble' + (plegada ? ' plegado' : '') + '" id="doble">' + cab + '<div class="doble-cuerpo">' + cuerpo + '</div></section>';
+  const boton = '<button class="doble-toggle" type="button" data-doble-toggle aria-expanded="' + (plegada ? 'false' : 'true') + '" aria-label="' + (plegada ? 'Desplegar' : 'Plegar') + ' doble titulación">' + (plegada ? CHEV_ABAJO : CHEV_ARRIBA) + '</button>';
+  return '<section class="doble' + (plegada ? ' plegado' : '') + '" id="doble"><div class="doble-cab">' + cab + boton + '</div><div class="doble-cuerpo">' + cuerpo + '</div></section>';
 }
 
 function renderCarrera(){
@@ -586,9 +590,9 @@ function renderCarrera(){
   app.innerHTML =
     '<div style="--c:' + c.color + '">' +
     '<header class="cabecera-carrera">' +
+      '<div class="logo-izq">' + LOGO + '</div>' +
       '<div class="titulo-bloque"><h1>' + esc(c.nombre) + '</h1>' +
       '<div class="saludo">Hola, <b>' + esc(cur.p.nombre) + ' ' + esc(cur.p.apellido) + '</b></div></div>' +
-      '<div class="logo-der">' + LOGO + '</div>' +
       '<nav class="acciones acciones-carrera" aria-label="Acciones">' +
         '<button class="pdf" type="button" data-act="pdf">Exportar PDF</button>' +
         '<button type="button" data-act="exportar">Exportar datos</button>' +
@@ -672,7 +676,7 @@ app.addEventListener("click", ev => {
     pleg[k] = !pleg[k];
     const sec = tog.closest(".anio");
     sec.classList.toggle("plegado", !!pleg[k]);
-    tog.textContent = pleg[k] ? "\u25BE" : "\u25B4";
+    tog.innerHTML = pleg[k] ? CHEV_ABAJO : CHEV_ARRIBA;
     tog.setAttribute("aria-label", (pleg[k] ? "Desplegar " : "Plegar ") + ANIO_NOMBRE[a]);
     tog.setAttribute("aria-expanded", String(!pleg[k]));
     return;
