@@ -6,7 +6,7 @@
 
   const CARRERAS = [
     {
-      id: "cps", nombre: "Licenciatura en Ciencias Políticas", color: "#6D2E46",
+      id: "cps", nombre: "Licenciatura en Ciencias Políticas", color: "#6E3B5E",
       dobles: ["lec", "lia", "ri", "lmk"],
       anios: [
         ["Elementos de Ciencia Política","Sociología","Principios de Macroeconomía","Principios de Microeconomía","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Análisis Matemático","Álgebra Lineal","Taller de Aplicación I: Ideas, poder y contexto","Taller de Aplicación II: Organizaciones Nacionales e Internacionales"],
@@ -16,7 +16,7 @@
       ]
     },
     {
-      id: "ri", nombre: "Licenciatura en Relaciones Internacionales", color: "#1F7A8C",
+      id: "ri", nombre: "Licenciatura en Relaciones Internacionales", color: "#2C6E7F",
       dobles: ["cps", "lec", "lia"],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller de Aplicación I: Análisis y Comunicación Política","Elementos de Ciencias Políticas","Sociología","Principios de Macroeconomía","Álgebra Lineal","Taller de Aplicación II: Organizaciones Nacionales e Internacionales"],
@@ -26,7 +26,7 @@
       ]
     },
     {
-      id: "abo", nombre: "Abogacía", color: "#8B5E34",
+      id: "abo", nombre: "Abogacía", color: "#7C5A2E",
       dobles: [],
       anios: [
         ["1|Teoría del Estado, Teoría General y Filosofía del Derecho","1|Teoría General de los Derechos Humanos, Derechos y Garantías Constitucionales","1|Pensamiento Científico","1|Instituciones del Derecho Civil","2|Teoría General de las Obligaciones Civiles y Comerciales","2|Derecho Comercial","2|Derecho Penal: Parte General y Procesal Penal","2|Análisis Económico y Financiero del Derecho"],
@@ -36,7 +36,7 @@
       ]
     },
     {
-      id: "ia", nombre: "Ingeniería en Inteligencia Artificial", color: "#3A0CA3",
+      id: "ia", nombre: "Ingeniería en Inteligencia Artificial", color: "#3B3F8F",
       dobles: [],
       anios: [
         ["Programación I - IA","Matemática Discreta","Álgebra","Taller I","Elementos de Administración","Fundamentos de Informática - IA","Introducción a la Inteligencia Artificial","Análisis Matemático","Taller II","Física I"],
@@ -47,7 +47,7 @@
       ]
     },
     {
-      id: "inf", nombre: "Ingeniería en Informática", color: "#0077B6",
+      id: "inf", nombre: "Ingeniería en Informática", color: "#1D5C8C",
       dobles: [],
       anios: [
         ["1|Análisis Matemático I","1|Fundamentos de Informática","1|Teoría de la Información","1|Matemática Discreta","2|Elementos de Administración","2|Física I","2|Programación I","2|Álgebra"],
@@ -58,7 +58,7 @@
       ]
     },
     {
-      id: "lia", nombre: "Licenciatura en Administración de Empresas", color: "#2A9D8F",
+      id: "lia", nombre: "Licenciatura en Administración de Empresas", color: "#3E7D5A",
       dobles: ["lnd", "lmk", "ccp", "lian", "liem", "lec", "cps", "ri"],
       anios: [
         ["Elementos de Administración","Análisis Matemático","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller I: La Administración en Acción","Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal","Taller II: Comunicación Escrita"],
@@ -68,7 +68,7 @@
       ]
     },
     {
-      id: "lnd", nombre: "Licenciatura en Negocios Digitales", color: "#E76F51",
+      id: "lnd", nombre: "Licenciatura en Negocios Digitales", color: "#5B6B2F",
       dobles: ["lia", "lian", "lmk", "liem", "ccp"],
       anios: [
         ["Introducción al Pensamiento Computacional","Elementos de Administración","Lógica y Metodología de las Ciencias","Análisis Matemático","Taller I: La Administración en Acción","Álgebra Lineal","Principios de Microeconomía","Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Taller II: Comunicación Escrita"],
@@ -78,7 +78,7 @@
       ]
     },
     {
-      id: "lian", nombre: "Licenciatura en Analítica de Negocios", color: "#7B2CBF",
+      id: "lian", nombre: "Licenciatura en Analítica de Negocios", color: "#E8590C",
       dobles: ["lnd", "lia", "ccp", "lmk", "liem"],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller I: La Administración en Acción","Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal","Taller II: Comunicación Escrita"],
@@ -88,7 +88,7 @@
       ]
     },
     {
-      id: "lmk", nombre: "Licenciatura en Marketing", color: "#E63B7A",
+      id: "lmk", nombre: "Licenciatura en Marketing", color: "#B23A6B",
       dobles: ["lia", "lnd", "ccp", "cps", "lian", "lec"],
       anios: [
         ["Introducción al Marketing","Análisis Matemático","Elementos de Administración","Taller de Administración en Acción","Sociología","Lógica y Metodología de las Ciencias","Taller de Comunicación Escrita","Álgebra lineal","Introducción al pensamiento computacional","Principios de Microeconomía","Principios de Macroeconomía"],
@@ -98,7 +98,7 @@
       ]
     },
     {
-      id: "lfi", nombre: "Licenciatura en Finanzas", color: "#C9A227",
+      id: "lfi", nombre: "Licenciatura en Finanzas", color: "#B8860B",
       dobles: ["lec", "ccp"],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al pensamiento computacional","Taller de Aplicación I","Taller de Aplicación II","Elementos de Ciencia Política","Elementos de Contabilidad","Álgebra lineal","Principios de Microeconomía","Principios de Macroeconomía"],
@@ -108,7 +108,7 @@
       ]
     },
     {
-      id: "act", nombre: "Actuario", color: "#457B9D",
+      id: "act", nombre: "Actuario", color: "#5A6E82",
       dobles: [],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Derecho de Seguros","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal"],
@@ -118,7 +118,7 @@
       ]
     },
     {
-      id: "ccp", nombre: "Contador Público", color: "#2D6A4F",
+      id: "ccp", nombre: "Contador Público", color: "#1F4E3D",
       dobles: ["lia", "lmk", "lec", "lfi", "lian", "lnd"],
       anios: [
         ["Análisis Matemático I","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller de Aplicación I","Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal","Taller de Aplicación II"],
@@ -128,7 +128,7 @@
       ]
     },
     {
-      id: "lec", nombre: "Licenciatura en Economía", color: "#D97706",
+      id: "lec", nombre: "Licenciatura en Economía", color: "#5E4B9E",
       dobles: ["ccp", "cps", "lmk", "lia", "ri", "lfi"],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller de Aplicación I","Elementos de Ciencias Políticas","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal","Taller de Aplicación II"],
@@ -138,7 +138,7 @@
       ]
     },
     {
-      id: "liem", nombre: "Licenciatura en Economía Empresarial", color: "#9B2226",
+      id: "liem", nombre: "Licenciatura en Economía Empresarial", color: "#A31621",
       dobles: ["lian", "lia", "lnd"],
       anios: [
         ["Análisis Matemático","Elementos de Administración","Lógica y Metodología de las Ciencias","Introducción al Pensamiento Computacional","Principios de Microeconomía","Taller de Aplicación I","Elementos de Ciencia Política","Elementos de Contabilidad","Principios de Macroeconomía","Álgebra Lineal","Taller de Aplicación II"],
