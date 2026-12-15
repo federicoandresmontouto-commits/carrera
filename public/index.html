@@ -58,7 +58,10 @@ input[type=file]{display:none}
 .carrera .cant{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
 
 /* Ingreso */
-.ingreso{max-width:520px;margin:0;padding:34px 40px 80px}
+.col-ing{max-width:560px;margin:0 auto;padding:0 24px}
+.col-ing .cabecera{padding:56px 0 26px}
+.ingreso{margin:0;padding:0 0 80px}
+.ingreso .caja{padding:30px 30px 28px}
 .ingreso .caja{background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(27,47,91,.14);border-top:8px solid var(--c);padding:34px 32px 30px;animation:subir .6s var(--ease) both}
 .ingreso .eyebrow{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
 .ingreso h1{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;color:var(--c);font-size:30px;font-weight:700;letter-spacing:-.6px;margin:4px 0 0;line-height:1.1}
@@ -236,9 +239,15 @@ body{
   .carrera .nom{font-size:16px}
   .acciones-carrera{gap:6px}
   .acciones-carrera button{font-size:13px;padding:7px 12px}
-  .estadisticas{padding:14px 20px}
-  .est .num{font-size:36px}
-  .insig{padding:0}
+  .estadisticas{padding:14px 20px;grid-template-columns:1fr 1fr;gap:12px}
+  .est{aspect-ratio:1/1;display:flex;flex-direction:column;padding:14px 14px 12px;overflow:hidden}
+  .est .num{font-size:30px;margin-top:4px}
+  .est .num small{font-size:15px}
+  .est .sub{font-size:11px;line-height:1.3;margin-top:auto}
+  .est .lab{font-size:10px;letter-spacing:.9px}
+  .linea-prog{margin-top:auto}
+  .insig{padding:0;margin:6px 0 0;gap:8px}
+  .insig .ico{width:26px;height:26px}
   .anios{padding:10px 20px 24px}
   .anio{position:relative}
   .anio-cab{padding:16px 18px;gap:12px;align-items:flex-start;padding-right:64px}
@@ -258,7 +267,28 @@ body{
   .doble-fila .est-btn{justify-self:start}
   .doble-fila .nota{justify-self:start;margin-left:0}
   footer.pie{padding:20px 20px 36px}
-  .ingreso{padding:24px 20px 60px}
+  .col-ing{padding:0 20px}
+  .col-ing .cabecera{padding:36px 0 20px}
+  .ingreso{padding:0 0 60px}
+}
+/* Íconos de insignias */
+.insig{display:flex;gap:10px;margin-top:12px}
+.insig .ico{display:inline-flex;width:30px;height:30px;padding:0;background:none;box-shadow:none;color:var(--c);border-radius:0}
+.insig .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Promedio del año: mismo tamaño siempre */
+.anio-cab{min-height:118px}
+.anio-info{flex:1 1 auto;min-width:0;position:relative}
+.badge-completo{display:inline-block;margin-top:10px;font-size:11px;letter-spacing:.9px;text-transform:uppercase;font-weight:700;background:#fff;color:var(--c);padding:5px 11px;border-radius:999px;visibility:hidden}
+.anio.completo .badge-completo{visibility:visible}
+.anio.completo{outline:3px solid #fff;outline-offset:-10px}
+.anio-prom{min-width:130px;min-height:58px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;margin-left:auto}
+.anio-prom .lab{font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:.9}
+.anio-prom b{font-size:30px;font-weight:300;line-height:1;margin:2px 0 0;margin-left:0;display:block}
+.anio-prom .sin{font-size:14px;opacity:.9}
+@media (max-width:640px){
+  .anio-cab{min-height:124px;padding-right:64px}
+  .anio-prom{align-items:flex-start;text-align:left;margin-left:0;min-width:0;width:auto}
+  .anio.completo{outline-offset:-8px}
 }
 </style>
 </head>
@@ -346,7 +376,7 @@ function guardar(){
   try{ localStorage.setItem(PREF + cur.key, JSON.stringify(cur.p)); }catch(e){}
 }
 function datosCarrera(p, cid){
-  if(!p.carreras[cid]) p.carreras[cid] = { ubic:{}, nombres:{}, doble:"", celebrados:[] };
+  if(!p.carreras[cid]) p.carreras[cid] = { ubic:{}, nombres:{}, doble:"", celebrados:[], plegados:{}, doblePleg:false };
   return p.carreras[cid];
 }
 function vista(p, cid, m){
@@ -522,7 +552,7 @@ function renderIngreso(){
   document.title = "Seguimiento de carrera · UCEMA";
   let previo = { nombre:"", apellido:"" };
   try{ previo = JSON.parse(localStorage.getItem(ULTIMO)) || previo; }catch(e){}
-  app.innerHTML = cabeceraSimple("Seguimiento de carrera", "Ingresá tu nombre") +
+  app.innerHTML = '<div class="col-ing">' + cabeceraSimple("Seguimiento de carrera", "Ingresá tu nombre") +
     '<div class="ingreso"><div class="caja">' +
     '<p>Tu nombre y apellido. Tu seguimiento queda guardado en este navegador.</p>' +
     '<form id="formPersona" autocomplete="off">' +
@@ -530,7 +560,7 @@ function renderIngreso(){
       '<label class="campo"><span>Nombre</span><input name="nombre" type="text" maxlength="40" value="' + esc(previo.nombre) + '" required></label>' +
       '<label class="campo"><span>Apellido</span><input name="apellido" type="text" maxlength="40" value="' + esc(previo.apellido) + '" required></label>' +
       '<button class="enviar" type="submit">Continuar</button>' +
-    '</form></div></div>';
+    '</form></div></div></div>';
   setTimeout(() => { const f = app.querySelector("input[name=nombre]"); if(f && !f.value) f.focus(); }, 40);
 }
 function renderElegir(p){
@@ -570,11 +600,14 @@ function anioPrincipal(cid, a, color){
   const st = statsDe(cid, cur.p, a);
   const completo = st.aprob === st.total;
   const sinAsignar = ms.some(m => vista(cur.p, cid, m).cuat === 0);
-  const plegado = !!pleg["main:" + a];
-  return '<section class="anio' + (plegado ? ' plegado' : '') + '" style="--c:' + color + '">' +
+  const dcP = datosCarrera(cur.p, cid);
+  const plegado = !!(dcP.plegados && dcP.plegados[a]);
+  const completoBadge = completo && st.total > 0;
+  return '<section class="anio' + (plegado ? ' plegado' : '') + (completoBadge ? ' completo' : '') + '" style="--c:' + color + '">' +
     '<div class="anio-cab"><div class="anio-num">' + a + '</div>' +
-    '<div><div class="anio-tit">' + ANIO_NOMBRE[a] + '</div><div class="anio-meta">' + st.aprob + ' de ' + st.total + ' materias aprobadas' + (completo ? ' · año completo' : '') + '</div></div>' +
-    '<div class="anio-prom">' + (st.prom === null ? 'Sin notas' : 'Promedio<b>' + coma(st.prom) + '</b>') + '</div>' +
+    '<div class="anio-info"><div class="anio-tit">' + ANIO_NOMBRE[a] + '</div><div class="anio-meta">' + st.aprob + ' de ' + st.total + ' materias aprobadas</div>' +
+    '<span class="badge-completo">Año completo</span></div>' +
+    '<div class="anio-prom">' + (st.prom === null ? '<span class="sin">Sin notas</span>' : '<span class="lab">Promedio</span><b>' + coma(st.prom) + '</b>') + '</div>' +
     '<button class="anio-toggle" type="button" data-anio-toggle="' + a + '" aria-expanded="' + (plegado ? 'false' : 'true') + '" aria-label="' + (plegado ? 'Desplegar' : 'Plegar') + ' ' + ANIO_NOMBRE[a] + '">' + (plegado ? CHEV_ABAJO : CHEV_ARRIBA) + '</button></div>' +
     '<div class="anio-prog"><div data-p="' + (st.total ? Math.round(st.aprob/st.total*100) : 0) + '"></div></div>' +
     '<div class="cuerpo">' + zona(cid, a, 1, ms, color) + zona(cid, a, 2, ms, color) + (sinAsignar ? zona(cid, a, 0, ms, color, true) : '') + '</div></section>';
@@ -617,7 +650,7 @@ function bloqueDoble(){
       }
     }
   }
-  const plegada = !!pleg["doble"];
+  const plegada = !!dc.doblePleg;
   const boton = '<button class="doble-toggle" type="button" data-doble-toggle aria-expanded="' + (plegada ? 'false' : 'true') + '" aria-label="' + (plegada ? 'Desplegar' : 'Plegar') + ' doble titulación">' + (plegada ? CHEV_ABAJO : CHEV_ARRIBA) + '</button>';
   return '<section class="doble' + (plegada ? ' plegado' : '') + '" id="doble"><div class="doble-cab">' + cab + boton + '</div><div class="doble-cuerpo">' + cuerpo + '</div></section>';
 }
@@ -630,11 +663,14 @@ function renderCarrera(){
   document.title = c.nombre + " · UCEMA";
   let anios = "";
   for(let a = 1; a <= c.anios.length; a++) anios += anioPrincipal(c.id, a, c.color);
-  const insHTML = ins.length ? '<div class="insig">' + ins.map(t => '<span>' + t + '</span>').join("") + '</div>' : "";
-  const flechaVolver = '<a class="volver-flecha" href="#/elegir" aria-label="Volver a elegir carrera" title="Volver"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
+  const ICONOS = {
+    "Con honores": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.2L7 21l5-2.6 5 2.6-1.5-7.8"/></svg>',
+    "Beca": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/></svg>',
+    "Apto a intercambio": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 13.5L3 11l18-7-7 18-2.5-7.5z"/></svg>'
+  };
+  const insHTML = ins.length ? '<div class="insig">' + ins.map(t => '<span class="ico" role="img" title="' + t + '" aria-label="' + t + '">' + ICONOS[t] + '</span>').join("") + '</div>' : "";
   app.innerHTML =
     '<div>' +
-    '<div class="volver-fila">' + flechaVolver + '</div>' +
     '<header class="cabecera-carrera">' +
       '<div class="titulo-bloque"><h1>' + esc(c.nombre) + '</h1>' +
       '<div class="saludo">Hola, <b>' + esc(cur.p.nombre) + ' ' + esc(cur.p.apellido) + '</b></div></div>' +
@@ -722,17 +758,22 @@ app.addEventListener("click", ev => {
   const tog = t.closest("[data-anio-toggle]");
   if(tog && cur){
     const a = tog.dataset.anioToggle, k = "main:" + a;
-    pleg[k] = !pleg[k];
+    const dcT = datosCarrera(cur.p, cur.cid);
+    dcT.plegados = dcT.plegados || {};
+    dcT.plegados[a] = !dcT.plegados[a];
+    guardar();
     const sec = tog.closest(".anio");
-    sec.classList.toggle("plegado", !!pleg[k]);
-    tog.innerHTML = pleg[k] ? CHEV_ABAJO : CHEV_ARRIBA;
-    tog.setAttribute("aria-label", (pleg[k] ? "Desplegar " : "Plegar ") + ANIO_NOMBRE[a]);
-    tog.setAttribute("aria-expanded", String(!pleg[k]));
+    sec.classList.toggle("plegado", !!dcT.plegados[a]);
+    tog.innerHTML = dcT.plegados[a] ? CHEV_ABAJO : CHEV_ARRIBA;
+    tog.setAttribute("aria-label", (dcT.plegados[a] ? "Desplegar " : "Plegar ") + ANIO_NOMBRE[a]);
+    tog.setAttribute("aria-expanded", String(!dcT.plegados[a]));
     return;
   }
   const dt = t.closest("[data-doble-toggle]");
   if(dt && cur){
-    pleg["doble"] = !pleg["doble"];
+    const dcD = datosCarrera(cur.p, cur.cid);
+    dcD.doblePleg = !dcD.doblePleg;
+    guardar();
     redibujar();
     return;
   }
