@@ -58,7 +58,7 @@ input[type=file]{display:none}
 .carrera .cant{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
 
 /* Ingreso */
-.ingreso{max-width:460px;margin:0 auto;padding:60px 24px 80px}
+.ingreso{max-width:520px;margin:0;padding:34px 40px 80px}
 .ingreso .caja{background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(27,47,91,.14);border-top:8px solid var(--c);padding:34px 32px 30px;animation:subir .6s var(--ease) both}
 .ingreso .eyebrow{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
 .ingreso h1{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;color:var(--c);font-size:30px;font-weight:700;letter-spacing:-.6px;margin:4px 0 0;line-height:1.1}
@@ -227,9 +227,10 @@ body{
   .cabecera{padding:20px 20px 4px;gap:14px}
   .cab-texto h1{font-size:28px}
   .logo-der img{height:52px}
-  .cabecera-carrera{grid-template-columns:1fr;padding:6px 20px 4px}
-  .cabecera-carrera .titulo-bloque h1{font-size:26px}
-  .logo-der{justify-self:start;grid-row:auto}
+  .cabecera-carrera{grid-template-columns:1fr auto;padding:6px 20px 4px;gap:8px 16px}
+  .cabecera-carrera .titulo-bloque h1{font-size:24px}
+  .logo-der{justify-self:end}
+  .logo-der img{height:46px}
   .volver-fila{padding:16px 20px 0}
   .inicio{padding:14px 20px 40px}
   .carrera .nom{font-size:16px}
@@ -257,7 +258,7 @@ body{
   .doble-fila .est-btn{justify-self:start}
   .doble-fila .nota{justify-self:start;margin-left:0}
   footer.pie{padding:20px 20px 36px}
-  .ingreso{padding:30px 20px 60px}
+  .ingreso{padding:24px 20px 60px}
 }
 </style>
 </head>
@@ -291,6 +292,7 @@ const CUAT_NOMBRE = {0:"Sin asignar",1:"1° cuatrimestre",2:"2° cuatrimestre"};
 const METAS = [25,50,75,90,100];
 const PREF = "ucema.v2|";
 const SESION = "ucema.v2.sesion";
+const ULTIMA_CARRERA = "ucema.v2.ultimaCarrera";
 const ULTIMO = "ucema.v2.ultimo";
 const VACIAS = new Set(["de","del","la","las","el","los","y","e","en","al","a","para","con","por"]);
 
@@ -660,19 +662,26 @@ function renderCarrera(){
 /* ---------- Ruteo ---------- */
 function cargarSesion(){
   let key = null;
-  try{ key = sessionStorage.getItem(SESION); }catch(e){}
+  try{ key = localStorage.getItem(SESION); }catch(e){}
   return key ? { key, p: cargarPersona(key) } : null;
 }
 function route(){
   const h = location.hash;
   if(/^#\/ingresar\//.test(h)){ location.hash = "#/"; return; }
   const s = cargarSesion();
+  let ultima = null;
+  try{ ultima = localStorage.getItem(ULTIMA_CARRERA); }catch(e){}
+  if((h === "" || h === "#" || h === "#/") && s && s.p && ultima && POR_ID[ultima]){
+    location.hash = "#/c/" + ultima;
+    return;
+  }
   const m = /^#\/c\/([a-z]+)/.exec(h);
   if(m){
     const cid = m[1];
     if(!POR_ID[cid]){ location.hash = "#/elegir"; return; }
     if(!s || !s.p){ location.hash = "#/"; return; }
     cur = { cid, key: s.key, p: s.p };
+    try{ localStorage.setItem(ULTIMA_CARRERA, cid); }catch(e){}
     return renderCarrera();
   }
   if(h === "#/elegir"){
@@ -695,7 +704,7 @@ app.addEventListener("submit", ev => {
   const p = cargarPersona(key) || nuevaPersona(nombre, apellido);
   p.nombre = nombre; p.apellido = apellido;
   cur = { cid: null, key, p };
-  try{ localStorage.setItem(PREF + key, JSON.stringify(p)); sessionStorage.setItem(SESION, key); localStorage.setItem(ULTIMO, JSON.stringify({ nombre, apellido })); }catch(e){}
+  try{ localStorage.setItem(PREF + key, JSON.stringify(p)); localStorage.setItem(SESION, key); localStorage.setItem(ULTIMO, JSON.stringify({ nombre, apellido })); }catch(e){}
   cur = null;
   location.hash = "#/elegir";
 });
