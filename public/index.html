@@ -42,7 +42,7 @@ input[type=file]{display:none}
 
 /* Inicio */
 .cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 40px 18px}
-.cabecera{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:26px 40px 8px}
+.cabecera{display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center;padding:26px 40px 8px}
 .cab-texto .lado{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gris);font-weight:600}
 .cab-texto h1{margin:4px 0 0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;line-height:1.05;color:var(--navy)}
 .cab-texto .bajada{color:var(--gris);margin:8px 0 0;font-size:15px}
@@ -73,9 +73,10 @@ input[type=file]{display:none}
 .err{color:#A33;font-size:14px;min-height:18px;margin:8px 0 0}
 
 /* Página de la carrera */
-.cabecera-carrera{display:grid;grid-template-columns:1fr auto;gap:8px 28px;align-items:center;padding:26px 40px 8px}
+.cabecera-carrera{display:grid;grid-template-columns:1fr auto;gap:8px 28px;align-items:center;padding:8px 40px 8px}
 .logo-der{justify-self:end}
-.volver-flecha{position:absolute;top:14px;left:10px;color:var(--navy);display:inline-flex;padding:6px;border-radius:50%;text-decoration:none}
+.volver-fila{padding:20px 40px 0}
+.volver-flecha{color:var(--navy);display:inline-flex;padding:6px;margin-left:-6px;border-radius:50%;text-decoration:none}
 .volver-flecha:hover{background:rgba(27,47,91,.08)}
 .cabecera-carrera .titulo-bloque h1{margin:0;color:var(--c);font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-size:38px;font-weight:700;letter-spacing:-.8px;line-height:1.08}
 .cabecera-carrera .saludo{font-size:16px;color:var(--navy);font-weight:600;margin-top:8px}
@@ -214,6 +215,50 @@ footer.pie{padding:24px 40px 40px;color:var(--gris);font-size:12px}
 }
 @media (max-width:640px){ .estadisticas{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{
+  background-image:
+    radial-gradient(rgba(27,47,91,.085) 1px, transparent 1.3px),
+    radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--c) 20%, transparent), transparent 60%),
+    linear-gradient(180deg,#FBF8F4 0%,#F2EDE6 100%);
+  background-size:22px 22px,auto,auto;
+}
+/* Celular */
+@media (max-width:640px){
+  .cabecera{padding:20px 20px 4px;gap:14px}
+  .cab-texto h1{font-size:28px}
+  .logo-der img{height:52px}
+  .cabecera-carrera{grid-template-columns:1fr;padding:6px 20px 4px}
+  .cabecera-carrera .titulo-bloque h1{font-size:26px}
+  .logo-der{justify-self:start;grid-row:auto}
+  .volver-fila{padding:16px 20px 0}
+  .inicio{padding:14px 20px 40px}
+  .carrera .nom{font-size:16px}
+  .acciones-carrera{gap:6px}
+  .acciones-carrera button{font-size:13px;padding:7px 12px}
+  .estadisticas{padding:14px 20px}
+  .est .num{font-size:36px}
+  .insig{padding:0}
+  .anios{padding:10px 20px 24px}
+  .anio{position:relative}
+  .anio-cab{padding:16px 18px;gap:12px;align-items:flex-start;padding-right:64px}
+  .anio-num{font-size:48px;min-width:0}
+  .anio-tit{font-size:17px}
+  .anio-prom{margin-left:0;text-align:left;width:100%;font-size:13px}
+  .anio-prom b{font-size:22px;margin-left:6px}
+  .anio .anio-toggle{position:absolute;top:16px;right:14px}
+  .anio.plegado .anio-cab{padding-bottom:16px}
+  .doble{margin:6px 20px 0;padding:20px 18px 22px}
+  .doble-cab{flex-direction:column;align-items:stretch;gap:12px;padding-right:48px}
+  .doble h2{font-size:19px}
+  .doble select{max-width:none;width:100%}
+  .doble .elegir{width:100%}
+  .doble-toggle,.doble-toggle:hover{top:16px;right:14px;width:38px;height:38px}
+  .doble-fila{grid-template-columns:1fr;gap:6px}
+  .doble-fila .est-btn{justify-self:start}
+  .doble-fila .nota{justify-self:start;margin-left:0}
+  footer.pie{padding:20px 20px 36px}
+  .ingreso{padding:30px 20px 60px}
+}
 </style>
 </head>
 <body>
@@ -467,41 +512,34 @@ const LOGO = '<img class="logo" src="logo-ucema.png" alt="Universidad del CEMA" 
 
 /* ---------- Pantallas ---------- */
 function setColor(c){ document.documentElement.style.setProperty("--c", c); }
-function renderInicio(){
+function cabeceraSimple(eyebrow, titulo, extra){
+  return '<header class="cabecera"><div class="cab-texto"><div class="lado">' + esc(eyebrow) + '</div><h1>' + titulo + '</h1>' + (extra || "") + '</div><div class="logo-der">' + LOGO + '</div></header>';
+}
+function renderIngreso(){
   cur = null; setColor("#1B2F5B");
   document.title = "Seguimiento de carrera · UCEMA";
-  const filas = CARR.map((c, i) => '<a class="carrera" href="#/ingresar/' + c.id + '" style="--c:' + c.color + '">' +
-    '<span class="num">' + String(i+1).padStart(2,"0") + '</span>' +
-    '<span class="nom">' + esc(c.nombre) + '</span>' +
-    '<span class="cant">' + MATS[c.id].length + ' materias</span></a>').join("");
-  app.innerHTML =
-    '<header class="cabecera"><div class="logo-izq">' + LOGO + '</div>' +
-    '<div class="cab-texto"><div class="lado">Seguimiento de carrera</div><h1>Elegí tu carrera</h1>' +
-    '<p class="bajada">Después ingresás tu nombre y apellido, y ves tu seguimiento.</p></div></header>' +
-    '<div class="inicio"><nav class="lista-carreras">' + filas + '</nav></div>';
-}
-
-function renderPersona(cid){
-  cur = null;
-  const c = POR_ID[cid];
-  setColor(c.color);
-  document.title = c.nombre + " · UCEMA";
   let previo = { nombre:"", apellido:"" };
   try{ previo = JSON.parse(localStorage.getItem(ULTIMO)) || previo; }catch(e){}
-  app.innerHTML =
-    '<div style="--c:' + c.color + '"><header class="barra-sup">' + LOGO + '</header>' +
-    '<div class="ingreso"><div class="caja"><div class="eyebrow">Carrera de</div><h1>' + esc(c.nombre) + '</h1>' +
-    '<p>Ingresá tu nombre y apellido. Tu seguimiento queda guardado en este navegador.</p>' +
-    '<form id="formPersona" data-cid="' + cid + '" autocomplete="off">' +
+  app.innerHTML = cabeceraSimple("Seguimiento de carrera", "Ingresá tu nombre") +
+    '<div class="ingreso"><div class="caja">' +
+    '<p>Tu nombre y apellido. Tu seguimiento queda guardado en este navegador.</p>' +
+    '<form id="formPersona" autocomplete="off">' +
       '<p class="err" id="errPersona" aria-live="polite"></p>' +
       '<label class="campo"><span>Nombre</span><input name="nombre" type="text" maxlength="40" value="' + esc(previo.nombre) + '" required></label>' +
       '<label class="campo"><span>Apellido</span><input name="apellido" type="text" maxlength="40" value="' + esc(previo.apellido) + '" required></label>' +
-      '<button class="enviar" type="submit">Entrar</button>' +
-    '</form>' +
-    '<a class="volver" href="#/">← Elegir otra carrera</a></div></div></div>';
+      '<button class="enviar" type="submit">Continuar</button>' +
+    '</form></div></div>';
   setTimeout(() => { const f = app.querySelector("input[name=nombre]"); if(f && !f.value) f.focus(); }, 40);
 }
-
+function renderElegir(p){
+  cur = null; setColor("#1B2F5B");
+  document.title = "Elegí tu carrera · UCEMA";
+  const filas = CARR.map((c, i) => '<a class="carrera" href="#/c/' + c.id + '" style="--c:' + c.color + ';--d:' + (i*0.03).toFixed(2) + 's">' +
+    '<span class="nom">' + esc(c.nombre) + '</span>' +
+    '<span class="cant">' + MATS[c.id].length + ' materias</span></a>').join("");
+  app.innerHTML = cabeceraSimple("Hola, " + p.nombre + " " + p.apellido, "¿Qué carrera estás haciendo?") +
+    '<div class="inicio"><nav class="lista-carreras">' + filas + '</nav></div>';
+}
 function tarjeta(cid, m, v, color, i){
   const edit = m.el ? '<button class="renombrar" type="button" data-act="renombrar" aria-label="Cambiar el nombre">editar</button>' : "";
   const estado = v.estado === "aprobada" ? "Aprobada" : v.estado === "cursando" ? "Cursando" : "Pendiente";
@@ -591,10 +629,10 @@ function renderCarrera(){
   let anios = "";
   for(let a = 1; a <= c.anios.length; a++) anios += anioPrincipal(c.id, a, c.color);
   const insHTML = ins.length ? '<div class="insig">' + ins.map(t => '<span>' + t + '</span>').join("") + '</div>' : "";
-  const flechaVolver = '<a class="volver-flecha" href="#/" aria-label="Volver a todas las carreras" title="Volver"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
+  const flechaVolver = '<a class="volver-flecha" href="#/elegir" aria-label="Volver a elegir carrera" title="Volver"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
   app.innerHTML =
-    '<div style="position:relative">' +
-    flechaVolver +
+    '<div>' +
+    '<div class="volver-fila">' + flechaVolver + '</div>' +
     '<header class="cabecera-carrera">' +
       '<div class="titulo-bloque"><h1>' + esc(c.nombre) + '</h1>' +
       '<div class="saludo">Hola, <b>' + esc(cur.p.nombre) + ' ' + esc(cur.p.apellido) + '</b></div></div>' +
@@ -626,19 +664,22 @@ function cargarSesion(){
   return key ? { key, p: cargarPersona(key) } : null;
 }
 function route(){
-  const ing = /^#\/ingresar\/([a-z]+)/.exec(location.hash);
-  if(ing){
-    if(!POR_ID[ing[1]]){ location.hash = "#/"; return; }
-    return renderPersona(ing[1]);
-  }
-  const m = /^#\/c\/([a-z]+)/.exec(location.hash);
-  if(!m){ return renderInicio(); }
-  const cid = m[1];
-  if(!POR_ID[cid]){ location.hash = "#/"; return; }
-  if(cur && cur.cid === cid) return renderCarrera();
+  const h = location.hash;
+  if(/^#\/ingresar\//.test(h)){ location.hash = "#/"; return; }
   const s = cargarSesion();
-  if(s && s.p){ cur = { cid, key: s.key, p: s.p }; return renderCarrera(); }
-  return renderPersona(cid);
+  const m = /^#\/c\/([a-z]+)/.exec(h);
+  if(m){
+    const cid = m[1];
+    if(!POR_ID[cid]){ location.hash = "#/elegir"; return; }
+    if(!s || !s.p){ location.hash = "#/"; return; }
+    cur = { cid, key: s.key, p: s.p };
+    return renderCarrera();
+  }
+  if(h === "#/elegir"){
+    if(!s || !s.p){ location.hash = "#/"; return; }
+    return renderElegir(s.p);
+  }
+  return renderIngreso();
 }
 function redibujar(){ if(cur) renderCarrera(); else route(); }
 
@@ -647,20 +688,16 @@ app.addEventListener("submit", ev => {
   const f = ev.target;
   if(f.id !== "formPersona") return;
   ev.preventDefault();
-  const cid = f.dataset.cid;
   const nombre = f.nombre.value.trim(), apellido = f.apellido.value.trim();
   const err = document.getElementById("errPersona");
   if(nombre.length < 2 || apellido.length < 2){ err.textContent = "Escribí tu nombre y tu apellido."; return; }
   const key = personaKey(apellido, nombre);
   const p = cargarPersona(key) || nuevaPersona(nombre, apellido);
   p.nombre = nombre; p.apellido = apellido;
-  cur = { cid, key, p };
-  guardar();
-  try{ sessionStorage.setItem(SESION, key); localStorage.setItem(ULTIMO, JSON.stringify({ nombre, apellido })); }catch(e){}
-  location.hash = "#/c/" + cid;
-  renderCarrera();
-  celebrar();
-  toast("Hola, " + nombre, "Tu seguimiento de " + POR_ID[cid].nombre + " está listo.");
+  cur = { cid: null, key, p };
+  try{ localStorage.setItem(PREF + key, JSON.stringify(p)); sessionStorage.setItem(SESION, key); localStorage.setItem(ULTIMO, JSON.stringify({ nombre, apellido })); }catch(e){}
+  cur = null;
+  location.hash = "#/elegir";
 });
 
 function filaDe(el){
