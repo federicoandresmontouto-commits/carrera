@@ -299,6 +299,25 @@ body{
   .est .num{font-size:52px}
   .est .num small{font-size:24px}
 }
+/* Festejos: tarjetas de color, con animación */
+.fx-caja{background:var(--c);color:#fff;border:none;border-radius:28px;box-shadow:0 26px 60px color-mix(in srgb, var(--c) 45%, transparent);padding:30px 26px;position:relative;overflow:hidden}
+.fx-caja::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:2px solid rgba(255,255,255,.35);left:50%;top:50%;transform:translate(-50%,-50%);animation:anillo 1.6s ease-out infinite}
+.fx-caja::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);left:50%;top:50%;transform:translate(-50%,-50%)}
+.fx-caja>*{position:relative;z-index:1}
+.fx-tag{color:rgba(255,255,255,.92);font-size:12px;letter-spacing:3px}
+.fx-titulo{color:#fff;font-size:clamp(22px,3.4vw,30px);font-weight:800;letter-spacing:-.4px}
+.fx-nota{color:#fff;font-size:104px;font-weight:800;letter-spacing:-3px}
+.fx-texto{color:rgba(255,255,255,.95);font-size:15px;font-weight:600}
+.festejo.on .fx-caja{animation:estallar .65s cubic-bezier(.2,1.4,.4,1) both}
+.festejo.on .fx-nota{animation:latido .9s ease-in-out .3s 2}
+@keyframes estallar{0%{transform:scale(.55) rotate(-4deg);opacity:0}60%{transform:scale(1.06) rotate(1deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes anillo{0%{transform:translate(-50%,-50%) scale(.6);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.toast{background:var(--c);border:none;border-radius:18px;color:#fff;box-shadow:0 18px 40px color-mix(in srgb, var(--c) 40%, transparent);animation:estallar .5s cubic-bezier(.2,1.4,.4,1) both}
+.toast b{color:#fff;font-weight:800}
+.toast p{color:rgba(255,255,255,.95)}
+.acciones button[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c)}
+.acciones button[aria-pressed="false"]{background:#fff;color:var(--gris);border-color:#d9d2c3}
 </style>
 </head>
 <body>
@@ -332,6 +351,8 @@ const METAS = [25,50,75,90,100];
 const PREF = "ucema.v2|";
 const SESION = "ucema.v2.sesion";
 const ULTIMA_CARRERA = "ucema.v2.ultimaCarrera";
+const FESTEJOS = "ucema.v2.festejos";
+function festejosOn(){ try{ return localStorage.getItem(FESTEJOS) !== "0"; }catch(e){ return true; } }
 const ULTIMO = "ucema.v2.ultimo";
 const VACIAS = new Set(["de","del","la","las","el","los","y","e","en","al","a","para","con","por"]);
 
@@ -454,7 +475,10 @@ let cola = [], festActivo = false, tempFest = null;
 const MSG_MATERIA = ["Cada final suma. Una menos en la lista.","Eso fue trabajo de verdad.","Otra materia en el bolsillo.","Paso firme hacia el título.","Respirá un ratito: te lo ganaste."];
 const MSG_META = {25:"Ya arrancaste en serio.",50:"Mitad de carrera. Lo más difícil fue empezar.",75:"Tres cuartos recorridos.",90:"Muy cerca del final.",100:"Terminaste todas las materias."};
 const TITULO_META = {25:"Un cuarto del camino",50:"Mitad de carrera",75:"Tres cuartos",90:"Casi llegás",100:"Carrera completa"};
-function encolar(f){ cola.push(f); if(!festActivo) siguiente(); }
+function encolar(f){
+  if(!festejosOn()) return;
+  cola.push(f); if(!festActivo) siguiente();
+}
 function siguiente(){
   if(!cola.length){ festActivo = false; return; }
   festActivo = true;
@@ -697,6 +721,7 @@ function renderCarrera(){
         '<button type="button" data-act="importar">Importar</button>' +
         '<input id="archivo" type="file" accept="application/json">' +
         '<button type="button" data-act="reiniciar">Reiniciar</button>' +
+        '<button type="button" data-act="festejos" aria-pressed="' + (festejosOn() ? "true" : "false") + '">Festejos: ' + (festejosOn() ? "sí" : "no") + '</button>' +
       '</nav></header>' +
     '<section class="estadisticas">' +
       '<div class="est"><div class="lab">Progreso</div><div class="num">' + st.pct + '<small>%</small></div><div class="linea-prog"><div data-p="' + st.pct + '"></div></div></div>' +
@@ -813,6 +838,11 @@ app.addEventListener("click", ev => {
     const limpio = nuevo.trim();
     if(limpio && limpio !== f.m.base) dc.nombres[f.m.id] = limpio; else delete dc.nombres[f.m.id];
     guardar(); redibujar();
+  } else if(a === "festejos"){
+    const nuevo = !festejosOn();
+    try{ localStorage.setItem(FESTEJOS, nuevo ? "1" : "0"); }catch(e){}
+    if(!nuevo){ cola = []; clearTimeout(tempFest); fest.classList.remove("on"); fest.hidden = true; festActivo = false; }
+    redibujar();
   } else if(a === "pdf"){
     exportarPDF();
   } else if(a === "exportar"){
