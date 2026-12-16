@@ -337,9 +337,17 @@ const VACIAS = new Set(["de","del","la","las","el","los","y","e","en","al","a","
 
 const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 // Clave para reconocer la misma materia en dos carreras (ej: "Análisis Matemático" en Contador y en Analítica).
+const ROMANOS = {i:"1", ii:"2", iii:"3", iv:"4", v:"5"};
 function claveMateria(base){
-  return norm(base).replace(/[^a-z0-9 ]+/g," ").split(" ").filter(t => t && !VACIAS.has(t))
-    .map(t => t.length > 4 && t.endsWith("s") ? t.slice(0,-1) : t).join(" ");
+  let toks = norm(base).replace(/[^a-z0-9 ]+/g," ").split(" ").filter(t => t && !VACIAS.has(t));
+  // Talleres: "Taller I: ..." y "Taller de Aplicación I" son el mismo taller.
+  if(toks[0] === "taller"){
+    const r = toks.find(t => ROMANOS[t]);
+    return "taller " + (r ? ROMANOS[r] : "");
+  }
+  // Un número romano al final no cambia la materia: "Análisis Matemático I" = "Análisis Matemático".
+  if(toks.length && ROMANOS[toks[toks.length-1]]) toks = toks.slice(0,-1);
+  return toks.map(t => t.length > 4 && t.endsWith("s") ? t.slice(0,-1) : t).join(" ");
 }
 
 // Materias de cada carrera. "sk" es la clave que comparten las materias iguales entre carreras.
